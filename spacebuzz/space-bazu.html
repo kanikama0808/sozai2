@@ -1155,12 +1155,20 @@
     nextVideoEl.currentTime = 0;
     nextVideoEl.muted = false;
     nextVideoEl.controls = false;
+    nextVideoEl.preload = "auto";
+    nextVideoEl.playsInline = true;
+    nextVideoEl.setAttribute("playsinline", "");
+    nextVideoEl.setAttribute("webkit-playsinline", "");
+    nextVideoEl.load();
 
     try{
       await nextVideoEl.play(); // iPadで再生されない原因はここが多い
     }catch(e){
-      // もし失敗したら、ユーザーに操作を促すため controls を出す
+      // もし失敗したら、iOS向けにミュート再生へフォールバック
+      nextVideoEl.muted = true;
+      nextVideoEl.setAttribute("muted", "");
       nextVideoEl.controls = true;
+      nextVideoEl.load();
       try{ await nextVideoEl.play(); }catch(_){}
       return;
     }
